@@ -1,0 +1,11 @@
+{% macro render_field(field) %}
+  <div class="campo-contenedor">
+    <label><b>{{ field.label }}</b></label><br>
+    {{ field(**kwargs)|safe }}
+    {% if field.errors %}
+      {% for error in field.errors %}
+        <p style="color: red;">{{ error }}</p>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endmacro %}

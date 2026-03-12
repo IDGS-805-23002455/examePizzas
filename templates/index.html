@@ -1,0 +1,153 @@
+{% from "_macros.html" import render_field %}
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="contenedor">
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" style="
+            padding: 15px; 
+            margin-bottom: 20px; 
+            border: 1px solid transparent; 
+            border-radius: 8px;
+            background-color: #fee2e2; 
+            color: #dc2626; 
+            border-color: #fecaca;
+            font-weight: bold;
+            text-align: center;
+          ">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+        
+    <form method="POST" novalidate>
+        {{ form.hidden_tag() }} 
+
+        <div class="bloque-azul">
+            <div class="fila-formulario">
+        <div class="col">
+            {{ render_field(form.nombre, class="input-control") }}
+        </div>
+        <div class="col">
+            {{ render_field(form.direccion, class="input-control") }}
+        </div>
+        <div class="col">
+            {# Aquí aplicamos la restricción de solo números y máximo 10 dígitos #}
+            {{ render_field(form.telefono, 
+                class="input-control", 
+                type="tel", 
+                maxlength="10", 
+                oninput="this.value = this.value.replace(/[^0-9]/g, '');") 
+            }}
+        </div>
+    </div>
+
+            <div class="fila-formulario" style="margin-top: 20px;">
+                <div class="col">
+                    <fieldset class="grupo-blanco">
+                        <legend>Tamaño Pizza</legend>
+                        {% for subfield in form.tamano %}
+                            <div class="radio-item">{{ subfield }} {{ subfield.label }}</div>
+                        {% endfor %}
+                    </fieldset>
+                </div>
+
+                <div class="col">
+                    <fieldset class="grupo-blanco">
+                        <legend>Ingredientes</legend>
+                        {% for subfield in form.ingredientes %}
+                            <div class="check-item">
+                                <input type="checkbox" name="{{ form.ingredientes.name }}" value="{{ subfield.data }}" 
+                                       {% if subfield.checked %}checked{% endif %}>
+                                <label>{{ subfield.label.text }}</label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                </div>
+
+                <div class="col">
+                    <div class="campo-contenedor">
+                        {{ render_field(form.cantidad, class="input-control") }}
+                    </div>
+                    <div class="btn-container">
+                        <button type="submit" name="agregar" class="btn-agregar" formaction="{{ url_for('pizzas.agregar') }}">Agregar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr style="margin: 30px 0; border: 0; border-top: 2px solid #ddd;">
+
+        <div class="fila-formulario" style="align-items: flex-start;">
+            <div style="width: 58%;">
+                <table class="tabla-detalle">
+                    <thead>
+                        <tr>
+                            <th>Quitar</th> 
+                            <th>Tamaño</th>
+                            <th>Ingredientes</th>
+                            <th>Num. Pizzas</th>
+                            <th>SubTotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in carrito %}
+                        <tr>
+                            <td style="text-align: center;">
+                                <button type="submit" name="quitar" value="{{ loop.index0 }}" 
+                                        formaction="{{ url_for('pizzas.quitar', indice=loop.index0) }}"
+                                        class="btn-quitar">
+                                    Quitar
+                                </button>
+                            </td>
+                            <td>{{ item.tamano }}</td>
+                            <td>{{ item.ingredientes }}</td>
+                            <td style="text-align: center;">{{ item.cantidad }}</td>
+                            <td style="font-weight: bold; color: #2c3e50;">${{ "{:,.2f}".format(item.subtotal) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 20px;">
+                    <button type="submit" name="terminar" class="btn-terminar" formaction="{{ url_for('pizzas.terminar') }}">
+                        Terminar Pedido
+                    </button>
+                </div>
+            </div>
+
+            <div style="width: 38%; background-color: #f8f9fa; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                <fieldset style="border: none; padding: 0; margin: 0;">
+                    <legend style="font-size: 1.2em; font-weight: bold; color: #4f46e5; margin-bottom: 15px; width: 100%; border-bottom: 2px solid #e5e7eb; padding-bottom: 5px;">
+                        Ventas del Día
+                    </legend>
+                    <div style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                        {% for venta in ventas %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 8px; background: white; border-radius: 4px; border-left: 4px solid #4f46e5;">
+                            <span style="font-size: 0.9em;">{{ venta.nombre }}</span>
+                            <div>
+                                <span style="font-weight: bold; margin-right: 10px;">${{ "{:,.2f}".format(venta.total) }}</span>
+                                <a href="{{ url_for('ventas.detalle', id=venta.id_pedido) }}" style="color: #4f46e5; font-size: 0.8em; text-decoration: none; font-weight: bold;">[Detalle]</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 2px solid #4f46e5; text-align: right;">
+                        <p style="font-size: 1.3em; font-weight: 900; color: #1e1b4b;">Total: ${{ "{:,.2f}".format(total_general) }}</p>
+                    </div>
+                </fieldset>
+
+                <div style="margin-top: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <a href="{{ url_for('ventas.ventas_dia') }}" class="btn-reporte">Reporte Día</a>
+                    <a href="{{ url_for('ventas.ventas_mes') }}" class="btn-reporte" style="background-color: #10b981;">Reporte Mes</a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

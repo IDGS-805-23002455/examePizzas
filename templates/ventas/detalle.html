@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Detalle del Pedido #{{ pedido.id_pedido }}</title>
+</head>
+<body class="bg-gray-50 py-10">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-lg rounded-xl overflow-hidden">
+        
+        <div class="bg-indigo-600 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 text-white">
+    <div class="flex items-center gap-3">
+        <div class="bg-indigo-500 p-2 rounded-lg shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+        </div>
+        <h2 class="text-2xl font-extrabold tracking-tight">
+            Detalle del Pedido <span class="text-indigo-200">#{{ pedido.id_pedido }}</span>
+        </h2>
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-2">
+        <a href="{{ url_for('ventas.ventas_dia') }}" 
+           class="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold py-2 px-4 rounded-lg transition duration-200 border border-indigo-400 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Ventas Día
+        </a>
+
+        <a href="{{ url_for('ventas.ventas_mes') }}" 
+           class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition duration-200 border border-emerald-500 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Ventas Mes
+        </a>
+
+        <a href="/" class="flex items-center gap-2 bg-indigo-500 hover:bg-indigo-400 text-sm font-medium py-2 px-4 rounded-lg transition duration-200 border border-indigo-400 shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Volver al Inicio
+            </a>
+    </div>
+</div>
+
+        <div class="p-6 bg-gray-50/50 border-b border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <p class="text-xs uppercase font-bold text-gray-400 tracking-wider">Cliente</p>
+                    <p class="text-lg font-semibold text-gray-800">{{ pedido.cliente.nombre }}</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase font-bold text-gray-400 tracking-wider">Fecha del Pedido</p>
+                    <p class="text-lg font-semibold text-gray-800">{{ pedido.fecha }}</p>
+                </div>
+                <div class="md:text-right">
+                    <p class="text-xs uppercase font-bold text-gray-400 tracking-wider">Estado</p>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Completado
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-gray-400 text-sm uppercase tracking-wider border-b">
+                            <th class="pb-3 font-semibold">Tamaño</th>
+                            <th class="pb-3 font-semibold">Ingredientes</th>
+                            <th class="pb-3 font-semibold text-center">Cant.</th>
+                            <th class="pb-3 font-semibold text-right">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for d in detalles %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="py-4 font-medium text-gray-800">
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs uppercase">{{ d.tamano }}</span>
+                            </td>
+                            <td class="py-4 text-gray-600">{{ d.ingredientes }}</td>
+                            <td class="py-4 text-center text-gray-800 font-medium">{{ d.cantidad }}</td>
+                            <td class="py-4 text-right font-bold text-gray-900">${{ "{:,.2f}".format(d.subtotal) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="bg-indigo-50 px-6 py-6 border-t border-indigo-100 flex justify-end items-center">
+            <div class="text-right">
+                <p class="text-sm text-indigo-600 uppercase font-bold tracking-widest leading-none">Total del Pedido</p>
+                <h3 class="text-4xl font-black text-indigo-800 mt-1">${{ "{:,.2f}".format(pedido.total) }}</h3>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
