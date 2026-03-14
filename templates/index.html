@@ -36,7 +36,7 @@
             {{ render_field(form.direccion, class="input-control") }}
         </div>
         <div class="col">
-            {# Aquí aplicamos la restricción de solo números y máximo 10 dígitos #}
+            
             {{ render_field(form.telefono, 
                 class="input-control", 
                 type="tel", 
@@ -44,6 +44,9 @@
                 oninput="this.value = this.value.replace(/[^0-9]/g, '');") 
             }}
         </div>
+        <div class="col">
+    {{ render_field(form.fecha, class="input-control", type="date") }}
+</div>
     </div>
 
             <div class="fila-formulario" style="margin-top: 20px;">

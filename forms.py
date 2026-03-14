@@ -1,14 +1,14 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, RadioField, SelectMultipleField, IntegerField, SubmitField
+from wtforms import StringField, RadioField, SelectMultipleField, IntegerField, SubmitField, DateField
 from wtforms.validators import DataRequired
 from wtforms import validators
-
 
 class PedidoForm(FlaskForm):
 
     nombre = StringField("Nombre", validators=[DataRequired()])
     direccion = StringField("Direccion", validators=[DataRequired()])
     telefono = StringField("Telefono", validators=[DataRequired()])
+    fecha = DateField("Fecha del pedido", format='%Y-%m-%d', validators=[DataRequired()])
 
     tamano = RadioField("Tamaño de pizza",
         choices=[

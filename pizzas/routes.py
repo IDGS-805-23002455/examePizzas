@@ -2,7 +2,10 @@ from flask import render_template, request, redirect, url_for, flash, session
 from datetime import date
 from models import db, Pizza, Cliente, Pedido, DetallePedido
 from forms import PedidoForm
+from datetime import datetime
 from . import pizzas
+
+
 
 @pizzas.route("/", methods=['GET'])
 @pizzas.route("/index")
@@ -54,10 +57,11 @@ def agregar():
 
     
     session['cliente'] = {
-        'nombre': form.nombre.data,
-        'direccion': form.direccion.data,
-        'telefono': form.telefono.data
-    }
+    'nombre': form.nombre.data,
+    'direccion': form.direccion.data,
+    'telefono': form.telefono.data,
+    'fecha': str(form.fecha.data)
+}
 
     precios = {
         'chica': 40,
@@ -129,6 +133,10 @@ def terminar():
         return redirect(url_for('pizzas.index'))
 
     cliente = session.get('cliente')
+    
+    if not cliente or not cliente.get('fecha') or cliente['fecha'] == 'None':
+        flash("Debe seleccionar una fecha del pedido", "danger")
+        return redirect(url_for('pizzas.index'))
 
     try:
 
@@ -143,11 +151,13 @@ def terminar():
 
         total = sum(item['subtotal'] for item in carrito)
 
+        fecha_pedido = datetime.strptime(cliente['fecha'], "%Y-%m-%d").date()
+
         pedido = Pedido(
             id_cliente=nuevo_cliente.id_cliente,
-            fecha=date.today(),
+            fecha=fecha_pedido,
             total=total
-        )
+            )
 
         db.session.add(pedido)
         db.session.flush()
